@@ -1,0 +1,962 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Guard - Smart Message Detector</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: #f1f5fb;
+            color: #24344d;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #ffffff;
+            padding: 17px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 15px rgba(20, 50, 90, 0.05);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            background: linear-gradient(135deg, #2563eb, #60a5fa);
+            color: white;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+        }
+
+        .brand h2 {
+            font-size: 19px;
+            color: #173b70;
+        }
+
+        .brand small {
+            color: #8795a9;
+            font-size: 11px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #16834b;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+            padding: 55px 20px 35px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #e2edff;
+            color: #2563eb;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            color: #173b70;
+            font-size: clamp(27px, 4vw, 39px);
+            margin-bottom: 13px;
+            font-weight: 800;
+        }
+
+        .hero h1 span {
+            color: #3478d4;
+        }
+
+        .hero p {
+            max-width: 560px;
+            margin: auto;
+            color: #77869b;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* MAIN */
+        .main-container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 0 20px 50px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 27px;
+            box-shadow: 0 8px 35px rgba(30, 64, 120, 0.06);
+            border: 1px solid #e9eff8;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 23px;
+        }
+
+        .title-icon {
+            width: 42px;
+            height: 42px;
+            background: #eaf2ff;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 21px;
+        }
+
+        .card-title h3 {
+            color: #173b70;
+            font-size: 16px;
+        }
+
+        .card-title p {
+            color: #93a0b2;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        /* CHAT PREVIEW */
+        .chat-header {
+            background: #edf4ff;
+            padding: 15px;
+            border-radius: 14px 14px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .avatar {
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3678d5, #8bb9f5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 19px;
+        }
+
+        .chat-header strong {
+            font-size: 13px;
+            color: #23436d;
+        }
+
+        .chat-header small {
+            display: block;
+            color: #8393a9;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .chat-body {
+            background: #f5f8fd;
+            min-height: 190px;
+            padding: 22px 15px;
+            border-radius: 0 0 14px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .chat-date {
+            text-align: center;
+            color: #a0acbd;
+            font-size: 10px;
+            margin-bottom: 17px;
+        }
+
+        .bubble {
+            background: white;
+            padding: 13px 15px;
+            border-radius: 5px 14px 14px 14px;
+            max-width: 90%;
+            width: fit-content;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #40516a;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+            overflow-wrap: anywhere;
+        }
+
+        .bubble-time {
+            display: block;
+            text-align: right;
+            color: #a3afbd;
+            font-size: 9px;
+            margin-top: 6px;
+        }
+
+        .empty-bubble {
+            color: #a0adbf;
+            font-style: italic;
+        }
+
+        /* INPUT */
+        .input-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #314762;
+            margin: 23px 0 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 135px;
+            padding: 16px;
+            border: 1.5px solid #dce5f0;
+            border-radius: 13px;
+            outline: none;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #34465e;
+            transition: 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #4b8ce5;
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.09);
+        }
+
+        textarea::placeholder {
+            color: #b0bac8;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            border: none;
+            padding: 16px;
+            margin-top: 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #438ce8);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 7px 17px rgba(37,99,235,0.2);
+            transition: 0.3s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(37,99,235,0.3);
+        }
+
+        .analyze-btn:active {
+            transform: scale(0.98);
+        }
+
+        .note {
+            margin-top: 13px;
+            font-size: 10px;
+            text-align: center;
+            color: #9aa7b8;
+            line-height: 1.7;
+        }
+
+        /* RIGHT PANEL */
+        .info-box {
+            padding: 20px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #eff5ff, #f7faff);
+            margin-bottom: 17px;
+        }
+
+        .info-box h4 {
+            color: #24558f;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .info-box p {
+            font-size: 12px;
+            line-height: 1.8;
+            color: #75869d;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 0;
+            border-bottom: 1px solid #edf1f6;
+        }
+
+        .feature:last-child {
+            border-bottom: none;
+        }
+
+        .feature-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 11px;
+            background: #edf4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .feature strong {
+            font-size: 12px;
+            color: #314762;
+        }
+
+        .feature p {
+            font-size: 10px;
+            color: #95a2b4;
+            margin-top: 4px;
+        }
+
+        /* RESULT */
+        .result-card {
+            margin-top: 23px;
+            padding: 20px;
+            border-radius: 15px;
+            background: #f7f9fd;
+            border: 1px solid #e9eef6;
+        }
+
+        .result-card h4 {
+            font-size: 14px;
+            color: #173b70;
+            margin-bottom: 18px;
+        }
+
+        .prob-row {
+            margin-bottom: 17px;
+        }
+
+        .prob-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .bar {
+            height: 9px;
+            background: #e7edf5;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            animation: grow 1.2s ease-out;
+        }
+
+        .ham-fill {
+            background: linear-gradient(90deg, #16a36a, #6ee7a5);
+        }
+
+        .spam-fill {
+            background: linear-gradient(90deg, #ef4444, #fb9a9a);
+        }
+
+        @keyframes grow {
+            from { width: 0; }
+        }
+
+        .disclaimer {
+            font-size: 10px;
+            color: #929fb0;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #9aa7b8;
+            font-size: 11px;
+            background: white;
+        }
+
+        footer strong {
+            color: #3478d4;
+        }
+
+        /* POPUP OVERLAY */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: rgba(12, 27, 50, 0.62);
+            backdrop-filter: blur(7px);
+            animation: fadeIn 0.35s ease;
+        }
+
+        .popup {
+            width: 100%;
+            max-width: 410px;
+            background: white;
+            padding: 35px 28px;
+            border-radius: 23px;
+            text-align: center;
+            box-shadow: 0 20px 70px rgba(0,0,0,0.2);
+            animation: popupIn 0.55s cubic-bezier(.2,.9,.3,1.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .popup::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 7px;
+        }
+
+        .popup.spam-popup::before {
+            background: linear-gradient(90deg, #dc2626, #fb7185);
+        }
+
+        .popup.ham-popup::before {
+            background: linear-gradient(90deg, #059669, #6ee7b7);
+        }
+
+        .popup-icon {
+            width: 95px;
+            height: 95px;
+            margin: 5px auto 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 49px;
+            animation: pulse 1.8s infinite;
+        }
+
+        .spam-popup .popup-icon {
+            background: #fff0f0;
+            box-shadow: 0 0 0 10px rgba(239,68,68,0.06);
+        }
+
+        .ham-popup .popup-icon {
+            background: #e9fff3;
+            box-shadow: 0 0 0 10px rgba(34,197,94,0.07);
+        }
+
+        .popup h2 {
+            font-size: 23px;
+            margin-bottom: 11px;
+        }
+
+        .spam-popup h2 {
+            color: #dc2626;
+        }
+
+        .ham-popup h2 {
+            color: #059669;
+        }
+
+        .popup p {
+            font-size: 13px;
+            color: #78869a;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .popup-message {
+            padding: 13px;
+            background: #f5f7fb;
+            border-radius: 11px;
+            font-size: 12px;
+            color: #58677d;
+            line-height: 1.6;
+            margin-bottom: 22px;
+            overflow-wrap: anywhere;
+        }
+
+        .popup-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 11px;
+            color: white;
+            font-weight: 700;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .spam-popup .popup-btn {
+            background: linear-gradient(135deg, #dc2626, #f87171);
+        }
+
+        .ham-popup .popup-btn {
+            background: linear-gradient(135deg, #059669, #34d399);
+        }
+
+        .popup-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes popupIn {
+            from {
+                opacity: 0;
+                transform: translateY(35px) scale(0.85);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.09); }
+        }
+
+        @media (max-width: 800px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding-top: 38px;
+            }
+
+            .navbar {
+                padding: 14px 5%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 20px;
+            }
+
+            .brand h2 {
+                font-size: 16px;
+            }
+
+            .status {
+                font-size: 10px;
+            }
+
+            .popup {
+                padding: 30px 22px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-icon">✉</div>
+            <div>
+                <h2>SMS Guard</h2>
+                <small>Smart Message Detector</small>
+            </div>
+        </div>
+
+        <div class="status">
+            <span class="online-dot"></span>
+            AI System Active
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-tag">✦ AI POWERED DETECTION</div>
+
+        <h1>Kenali Pesan <span>Berbahaya</span><br>Lebih Awal.</h1>
+
+        <p>
+            Periksa pesan SMS dengan teknologi Machine Learning
+            untuk membantu membedakan pesan normal dan pesan spam
+            menggunakan algoritma Multinomial Naive Bayes.
+        </p>
+    </section>
+
+    <!-- MAIN -->
+    <main class="main-container">
+
+        <!-- LEFT: MESSAGE INPUT -->
+        <section class="card">
+
+            <div class="card-title">
+                <div class="title-icon">💬</div>
+                <div>
+                    <h3>Message Analyzer</h3>
+                    <p>Masukkan pesan yang ingin diperiksa</p>
+                </div>
+            </div>
+
+            <!-- CHAT PREVIEW -->
+            <div class="chat-header">
+                <div class="avatar">👤</div>
+                <div>
+                    <strong>Message Preview</strong>
+                    <small>Simulasi pesan SMS</small>
+                </div>
+            </div>
+
+            <div class="chat-body">
+                <div class="chat-date">TODAY</div>
+
+                <div class="bubble" id="chatPreview">
+                    <span class="empty-bubble">
+                        Pesan yang kamu masukkan akan muncul di sini...
+                    </span>
+                    <span class="bubble-time">Now ✓✓</span>
+                </div>
+            </div>
+
+            <form method="POST">
+
+                <label class="input-label" for="pesan">
+                    Teks Pesan SMS
+                </label>
+
+                <textarea
+                    id="pesan"
+                    name="pesan"
+                    placeholder="Contoh: Selamat! Anda mendapatkan hadiah gratis. Segera klaim sekarang..."
+                    required>{{ pesan }}</textarea>
+
+                <button type="submit" class="analyze-btn">
+                    ✨ Analisis Pesan Sekarang
+                </button>
+
+            </form>
+
+            <div class="note">
+                🔒 Pesan dianalisis menggunakan model Machine Learning.
+                Masukkan pesan untuk memulai pemeriksaan.
+            </div>
+
+            <!-- PROBABILITY RESULT -->
+            {% if probabilitas_ham is not none %}
+            <div class="result-card">
+
+                <h4>📊 Hasil Analisis Probabilitas</h4>
+
+                <div class="prob-row">
+                    <div class="prob-info">
+                        <span style="color:#15945f">HAM (Normal)</span>
+                        <span>{{ probabilitas_ham }}%</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill ham-fill"
+                             style="width: {{ probabilitas_ham }}%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prob-row">
+                    <div class="prob-info">
+                        <span style="color:#dc4444">SPAM (Mencurigakan)</span>
+                        <span>{{ probabilitas_spam }}%</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill spam-fill"
+                             style="width: {{ probabilitas_spam }}%">
+                        </div>
+                    </div>
+                </div>
+
+                <p class="disclaimer">
+                    Persentase menunjukkan probabilitas prediksi model,
+                    bukan jaminan bahwa pesan benar-benar aman atau penipuan.
+                </p>
+
+            </div>
+            {% endif %}
+
+            {% if hasil and hasil != "SPAM" and hasil != "HAM" %}
+            <div class="result-card">
+                <h4>Informasi</h4>
+                <p style="font-size:13px;color:#64748b;line-height:1.7;">
+                    {{ hasil }}
+                </p>
+            </div>
+            {% endif %}
+
+        </section>
+
+        <!-- RIGHT: INFORMATION -->
+        <aside class="card">
+
+            <div class="card-title">
+                <div class="title-icon">🛡️</div>
+                <div>
+                    <h3>Smart Protection</h3>
+                    <p>Perlindungan pesan dengan AI</p>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>🔍 Bagaimana cara kerjanya?</h4>
+                <p>
+                    Sistem akan menganalisis pola kata pada pesan
+                    menggunakan algoritma Multinomial Naive Bayes.
+                    Selanjutnya sistem menghitung probabilitas
+                    untuk menentukan kategori pesan.
+                </p>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">💬</div>
+                <div>
+                    <strong>Message Detection</strong>
+                    <p>Menganalisis teks pesan SMS.</p>
+                </div>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">🤖</div>
+                <div>
+                    <strong>Naive Bayes Algorithm</strong>
+                    <p>Klasifikasi berbasis Machine Learning.</p>
+                </div>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">📊</div>
+                <div>
+                    <strong>Probability Analysis</strong>
+                    <p>Menampilkan persentase prediksi HAM dan SPAM.</p>
+                </div>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">🔔</div>
+                <div>
+                    <strong>Instant Alert</strong>
+                    <p>Notifikasi otomatis berdasarkan hasil prediksi.</p>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top:23px;margin-bottom:0;">
+                <h4>💡 Tips Keamanan</h4>
+                <p>
+                    Jangan sembarangan membuka tautan,
+                    memberikan kode OTP, atau membagikan
+                    informasi pribadi kepada pengirim yang tidak dikenal.
+                </p>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <strong>SMS Guard</strong> | TA-12 Pembelajaran Mesin
+        <br><br>
+        Classification System using Multinomial Naive Bayes
+    </footer>
+
+
+    <!-- POPUP SPAM -->
+    {% if hasil == "SPAM" %}
+    <div class="popup-overlay" id="resultPopup">
+
+        <div class="popup spam-popup">
+
+            <div class="popup-icon">⚠️</div>
+
+            <h2>Waspada! Pesan SPAM</h2>
+
+            <p>
+                Sistem mendeteksi bahwa pesan ini memiliki
+                karakteristik yang menyerupai pesan SPAM.
+                Harap berhati-hati sebelum merespons pesan tersebut.
+            </p>
+
+            <div class="popup-message">
+                "{{ pesan }}"
+            </div>
+
+            <p style="font-size:11px;">
+                Hindari membuka tautan mencurigakan atau
+                memberikan informasi pribadi.
+            </p>
+
+            <button class="popup-btn" onclick="closePopup()">
+                Saya Mengerti
+            </button>
+
+        </div>
+
+    </div>
+    {% endif %}
+
+
+    <!-- POPUP HAM -->
+    {% if hasil == "HAM" %}
+    <div class="popup-overlay" id="resultPopup">
+
+        <div class="popup ham-popup">
+
+            <div class="popup-icon">✓</div>
+
+            <h2>Pesan Terlihat Aman!</h2>
+
+            <p>
+                Hasil analisis menunjukkan bahwa pesan ini
+                termasuk kategori HAM (pesan normal).
+                Tidak ditemukan pola SPAM yang dominan
+                berdasarkan model.
+            </p>
+
+            <div class="popup-message">
+                "{{ pesan }}"
+            </div>
+
+            <p style="font-size:11px;">
+                Tetap berhati-hati terhadap pesan dari pengirim
+                yang tidak dikenal.
+            </p>
+
+            <button class="popup-btn" onclick="closePopup()">
+                Mengerti, Terima Kasih!
+            </button>
+
+        </div>
+
+    </div>
+    {% endif %}
+
+
+    <script>
+
+        // Preview pesan secara langsung
+        const textarea = document.getElementById("pesan");
+        const preview = document.getElementById("chatPreview");
+
+        function updatePreview() {
+            const value = textarea.value.trim();
+
+            if (value) {
+                preview.textContent = value;
+
+                const time = document.createElement("span");
+                time.className = "bubble-time";
+                time.textContent = "Now ✓✓";
+
+                preview.appendChild(time);
+            } else {
+                preview.innerHTML =
+                    '<span class="empty-bubble">Pesan yang kamu masukkan akan muncul di sini...</span><span class="bubble-time">Now ✓✓</span>';
+            }
+        }
+
+        textarea.addEventListener("input", updatePreview);
+
+        // Tampilkan kembali preview setelah hasil analisis
+        updatePreview();
+
+        // Tutup popup
+        function closePopup() {
+            const popup = document.getElementById("resultPopup");
+
+            if (popup) {
+                popup.style.animation = "fadeIn 0.2s reverse";
+
+                setTimeout(() => {
+                    popup.remove();
+                }, 180);
+            }
+        }
+
+        // Klik area luar popup untuk menutup
+        document.addEventListener("click", function(event) {
+            const overlay = document.getElementById("resultPopup");
+
+            if (overlay && event.target === overlay) {
+                closePopup();
+            }
+        });
+
+        // Tombol Escape untuk menutup popup
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                closePopup();
+            }
+        });
+
+    </script>
+
+</body>
+</html>
