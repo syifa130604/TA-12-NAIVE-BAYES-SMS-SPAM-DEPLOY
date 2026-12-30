@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -225,6 +224,10 @@
             color: #40516a;
             box-shadow: 0 3px 10px rgba(0,0,0,0.04);
             overflow-wrap: anywhere;
+        }
+
+        .bubble-text {
+            display: block;
         }
 
         .bubble-time {
@@ -675,7 +678,7 @@
                 <div class="chat-date">TODAY</div>
 
                 <div class="bubble" id="chatPreview">
-                    <span class="empty-bubble">
+                    <span class="bubble-text empty-bubble" id="previewText">
                         Pesan yang kamu masukkan akan muncul di sini...
                     </span>
                     <span class="bubble-time">Now ✓✓</span>
@@ -903,22 +906,17 @@
 
         // Preview pesan secara langsung
         const textarea = document.getElementById("pesan");
-        const preview = document.getElementById("chatPreview");
+        const previewText = document.getElementById("previewText");
 
         function updatePreview() {
             const value = textarea.value.trim();
 
             if (value) {
-                preview.textContent = value;
-
-                const time = document.createElement("span");
-                time.className = "bubble-time";
-                time.textContent = "Now ✓✓";
-
-                preview.appendChild(time);
+                previewText.classList.remove("empty-bubble");
+                previewText.textContent = value;
             } else {
-                preview.innerHTML =
-                    '<span class="empty-bubble">Pesan yang kamu masukkan akan muncul di sini...</span><span class="bubble-time">Now ✓✓</span>';
+                previewText.classList.add("empty-bubble");
+                previewText.textContent = "Pesan yang kamu masukkan akan muncul di sini...";
             }
         }
 

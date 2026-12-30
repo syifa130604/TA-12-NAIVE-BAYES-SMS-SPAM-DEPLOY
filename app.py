@@ -1,25 +1,23 @@
-
 import re
-import joblib
 from pathlib import Path
+import joblib
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-# Lokasi folder utama proyek
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Lokasi model hasil training
+# app.py berada di folder utama proyek, sejajar dengan folder models/ dan templates/
+BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "naive_bayes_sms_spam.pkl"
 
-# Memastikan file model tersedia
-if not MODEL_PATH.exists():
-    raise FileNotFoundError(
-        f"File model tidak ditemukan: {MODEL_PATH}"
-    )
+model = None
+model_error = None
 
-# Memuat model
-model = joblib.load(MODEL_PATH)
+try:
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(f"File model tidak ditemukan: {MODEL_PATH}")
+    model = joblib.load(MODEL_PATH)
+except Exception as exc:
+    model_error = str(exc)
 
 
 # Fungsi membersihkan teks
@@ -64,29 +62,27 @@ def index():
 
         if not pesan:
             hasil = "Silakan masukkan pesan SMS terlebih dahulu."
-
+        elif model is None:
+            hasil = f"Model gagal dimuat: {model_error}"
         else:
             teks_bersih = preprocess_text(pesan)
 
             if not teks_bersih:
                 hasil = "Pesan tidak memiliki kata yang dapat dianalisis."
-
             else:
-                prediksi = model.predict([teks_bersih])[0]
-                probabilities = model.predict_proba([teks_bersih])[0]
+                try:
+                    prediksi = model.predict([teks_bersih])[0]
+                    probabilities = model.predict_proba([teks_bersih])[0]
 
-                probabilitas_ham = round(
-                    float(probabilities[0]) * 100, 2
-                )
+                    probabilitas_ham = round(float(probabilities[0]) * 100, 2)
+                    probabilitas_spam = round(float(probabilities[1]) * 100, 2)
 
-                probabilitas_spam = round(
-                    float(probabilities[1]) * 100, 2
-                )
-
-                if prediksi == 1:
-                    hasil = "SPAM"
-                else:
-                    hasil = "HAM"
+                    if prediksi == 1:
+                        hasil = "SPAM"
+                    else:
+                        hasil = "HAM"
+                except Exception as exc:
+                    hasil = f"Terjadi kesalahan saat memproses prediksi: {exc}"
 
     return render_template(
         "index.html",
